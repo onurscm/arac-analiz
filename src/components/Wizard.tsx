@@ -4,7 +4,7 @@ import { BODY_LABEL, FUEL_LABEL, type BodyType, type Fuel } from '../data/cars';
 import { matchingCount, PRIORITY_LABEL, recommend, type Answers, type People, type Priority, type Usage } from '../lib/engine';
 import { formatCompactTL, formatTL } from '../lib/format';
 import { href, navigate } from '../lib/router';
-import { Icon, Showroom3D } from './shared';
+import { Icon, OfficialLink, Showroom3D } from './shared';
 
 const BUDGET_MIN = 500_000;
 const BUDGET_MAX = 5_000_000;
@@ -186,7 +186,7 @@ export function Wizard() {
 
       <aside className="wizard-aside" aria-label="Canlı önizleme">
         <div className="live-card">
-          <Showroom3D shape={lead ?? { body: a.bodies[0] ?? 'sedan', lengthMm: 4500, widthMm: 1800, heightMm: 1500, wheelbaseMm: 2700, color: '#8e8e93' }} className="stage--aside" autoRotate />
+          <Showroom3D shape={lead ?? { brand: 'Uygun araç', model: 'Yok', color: '#8e8e93' }} className="stage--aside" />
           <div className="live-meta" aria-live="polite">
             <p className="live-count">
               <motion.span key={count} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="tabular">
@@ -369,7 +369,7 @@ function Results({ answers, results, onEdit, onRestart }: { answers: Answers; re
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: 'spring', bounce: 0, duration: 0.5, delay: [0, 0.06, 0.11][i] }}
           >
-            <Showroom3D shape={r.car} className="stage--card" autoRotate={i === 0} />
+            <Showroom3D shape={r.car} className="stage--card" />
             <div className="rec-body">
               <div className="rec-top">
                 <div className="rec-name">
@@ -395,6 +395,7 @@ function Results({ answers, results, onEdit, onRestart }: { answers: Answers; re
                 <div><dt>Bagaj</dt><dd>{r.car.trunkL} L</dd></div>
                 <div><dt>Yakıt</dt><dd>{FUEL_LABEL[r.car.fuel]}</dd></div>
               </dl>
+              <OfficialLink car={r.car} />
             </div>
           </motion.li>
         ))}

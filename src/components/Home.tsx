@@ -85,7 +85,7 @@ export function Home() {
                 </span>
               </motion.div>
             </AnimatePresence>
-            <div className="body-switch" role="group" aria-label="Kasa tipi önizlemesi">
+            <div className="body-switch" role="group" aria-label="Model önizlemesi">
               {SHOWCASE.map((c, i) => (
                 <button
                   key={c.id}
@@ -97,7 +97,7 @@ export function Home() {
                     setPlaying(false);
                   }}
                 >
-                  {BODY_LABEL[c.body].split(' ')[0]}
+                  {c.model.replace(/ (Sedan|Combi|Variant)$/, '')}
                 </button>
               ))}
               <button type="button" className="icon-btn" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Otomatik geçişi durdur' : 'Otomatik geçişi başlat'}>

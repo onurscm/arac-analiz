@@ -1,4 +1,5 @@
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import { officialLink, type Car } from '../data/cars';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 
 const Scenes = () => import('../three/Scenes');
@@ -102,7 +103,7 @@ export function TiltCard({ children, className = '', href, ...rest }: { children
   );
 }
 
-export function Icon({ name, size = 20 }: { name: 'spark' | 'scale' | 'plus' | 'close' | 'arrow' | 'back' | 'check' | 'search' | 'pause' | 'play'; size?: number }) {
+export function Icon({ name, size = 20 }: { name: 'spark' | 'scale' | 'plus' | 'close' | 'arrow' | 'back' | 'check' | 'search' | 'pause' | 'play' | 'external'; size?: number }) {
   const paths: Record<typeof name, ReactNode> = {
     spark: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />,
     scale: <path d="M12 4v16M5 8h14M5 8l-3 7a3 3 0 0 0 6 0zM19 8l-3 7a3 3 0 0 0 6 0zM8 20h8" />,
@@ -114,10 +115,29 @@ export function Icon({ name, size = 20 }: { name: 'spark' | 'scale' | 'plus' | '
     search: <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />,
     pause: <path d="M9 5v14M15 5v14" />,
     play: <path d="M7 5l12 7-12 7z" />,
+    external: <path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" />,
   };
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths[name]}
     </svg>
+  );
+}
+
+/** Resmi satış sayfasına yeni sekmede giden bağlantı. */
+export function OfficialLink({ car, variant = 'button' }: { car: Car; variant?: 'button' | 'inline' }) {
+  const link = officialLink(car);
+  if (!link) return null;
+  return (
+    <a
+      className={variant === 'button' ? 'btn btn-secondary btn-sm official-link' : 'official-inline'}
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${car.brand} ${car.model} için ${link.label} (yeni sekmede açılır)`}
+    >
+      {variant === 'button' ? (link.modelSpecific ? 'Resmi Sayfada İncele' : `${car.brand} Resmi Sitesi`) : link.label}
+      <Icon name="external" size={variant === 'button' ? 16 : 13} />
+    </a>
   );
 }

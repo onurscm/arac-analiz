@@ -6,7 +6,7 @@ import { bestIndexes } from '../lib/engine';
 import { formatTL } from '../lib/format';
 import { href, navigate } from '../lib/router';
 import { SPEC_GROUPS, SPEC_ROWS } from '../lib/specs';
-import { Icon, Lineup3D } from './shared';
+import { Icon, Lineup3D, OfficialLink } from './shared';
 
 const MAX = 3;
 
@@ -48,7 +48,11 @@ export function Compare({ ids }: { ids: string[] }) {
         )}
       </div>
 
-      {cars.length > 0 && <Lineup3D cars={cars} className="stage--lineup" />}
+      {cars.length > 0 && (
+        <div style={{ '--count': cars.length } as CSSProperties}>
+          <Lineup3D cars={cars} className="stage--lineup" />
+        </div>
+      )}
 
       <div className="slots" style={{ '--cols': MAX } as CSSProperties}>
         <AnimatePresence mode="popLayout" initial={false}>
@@ -66,6 +70,7 @@ export function Compare({ ids }: { ids: string[] }) {
                 <span className="slot-brand">{c.brand}</span>
                 <strong>{c.model}</strong>
                 <span className="slot-meta tabular">{formatTL(c.price)}</span>
+                <OfficialLink car={c} variant="inline" />
               </div>
               {leader === i && <span className="badge">En çok kazanan · {wins[i]}</span>}
               <button type="button" className="icon-btn slot-remove" aria-label={`${c.brand} ${c.model} aracını çıkar`} onClick={() => setIds(ids.filter((x) => x !== c.id))}>
@@ -152,6 +157,22 @@ export function Compare({ ids }: { ids: string[] }) {
                   </Fragment>
                 );
               })}
+              <tr className="group-row">
+                <th colSpan={cars.length + 1} scope="colgroup">
+                  Satın Alma &amp; Detaylı İnceleme
+                </th>
+              </tr>
+              <tr>
+                <th scope="row">
+                  Resmi satış sitesi
+                  <small>Güncel fiyat, donanım ve test sürüşü</small>
+                </th>
+                {cars.map((c) => (
+                  <td key={c.id}>
+                    <OfficialLink car={c} />
+                  </td>
+                ))}
+              </tr>
             </tbody>
           </table>
         </div>

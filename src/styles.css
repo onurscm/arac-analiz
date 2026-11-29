@@ -411,6 +411,33 @@ main {
   box-shadow: none;
 }
 
+.btn-sm {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+}
+.official-link {
+  align-self: flex-start;
+}
+.official-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--accent-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .official-inline:hover {
+    text-decoration: underline;
+  }
+}
+
 /* ───────────── 3D stage ───────────── */
 .stage {
   position: relative;
@@ -418,16 +445,12 @@ main {
   background: var(--stage-glow);
   border-radius: var(--radius-xl);
   touch-action: pan-y;
-  cursor: grab;
-}
-.stage:active {
-  cursor: grabbing;
 }
 .stage canvas {
   display: block;
 }
 .stage--hero {
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 16 / 11;
 }
 .stage--aside {
   aspect-ratio: 4 / 3;
@@ -437,12 +460,13 @@ main {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 .stage--lineup {
-  aspect-ratio: 21 / 8;
+  aspect-ratio: 24 / 7;
   margin-top: 24px;
 }
 @media (max-width: 640px) {
   .stage--lineup {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: auto;
+    height: calc(var(--count, 2) * 150px + 40px);
   }
 }
 .stage-fallback {

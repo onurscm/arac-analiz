@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARS, carById } from '../data/cars';
+import { BRAND_SITES, CARS, carById, officialLink } from '../data/cars';
 import { bestIndexes, costPer100km, matchingCount, recommend, type Answers } from './engine';
 
 const base: Answers = {
@@ -73,5 +73,20 @@ describe('bestIndexes', () => {
     expect(bestIndexes([3, 1, 2], 'low')).toEqual([1]);
     expect(bestIndexes([3, 1, 3], 'high')).toEqual([0, 2]);
     expect(bestIndexes([2, 2], 'high')).toEqual([]); // all equal → no winner
+  });
+});
+
+describe('resmi site bağlantıları', () => {
+  it('her markanın güvenli (https) bir resmi sitesi var', () => {
+    for (const c of CARS) {
+      const link = officialLink(c);
+      expect(link, c.brand).not.toBeNull();
+      expect(new URL(link!.href).protocol).toBe('https:');
+    }
+    expect(Object.keys(BRAND_SITES).length).toBe(new Set(CARS.map((c) => c.brand)).size);
+  });
+  it('modele özel adres verilmişse onu tercih eder', () => {
+    const link = officialLink({ ...CARS[0], url: 'https://example.com/clio' });
+    expect(link).toMatchObject({ href: 'https://example.com/clio', modelSpecific: true });
   });
 });

@@ -33,6 +33,8 @@ export interface Car {
   warrantyYears: number;
   /** 3D sahnede kullanılan boya rengi */
   color: string;
+  /** Modele özel resmi sayfa (doğrulanmışsa). Yoksa markanın resmi sitesine gidilir. */
+  url?: string;
 }
 
 /**
@@ -98,3 +100,38 @@ export const CARS: Car[] = [
 ];
 
 export const carById = (id: string) => CARS.find((c) => c.id === id);
+
+/**
+ * Markaların resmi Türkiye siteleri. Modele özel adres verilmemişse
+ * "Resmi sitede incele" bağlantısı buraya gider.
+ * Not: Bu adresler elle girilmiştir; yayına almadan önce tarayıcıda kontrol edin.
+ */
+export const BRAND_SITES: Record<string, string> = {
+  BMW: 'https://www.bmw.com.tr',
+  BYD: 'https://www.byd.com/tr',
+  Chery: 'https://www.chery.com.tr',
+  Dacia: 'https://www.dacia.com.tr',
+  Fiat: 'https://www.fiat.com.tr',
+  Ford: 'https://www.ford.com.tr',
+  Honda: 'https://www.honda.com.tr',
+  Hyundai: 'https://www.hyundai.com/tr/tr',
+  Kia: 'https://www.kia.com/tr',
+  'Mercedes-Benz': 'https://www.mercedes-benz.com.tr',
+  MG: 'https://www.mgmotor.com.tr',
+  Nissan: 'https://www.nissan.com.tr',
+  Opel: 'https://www.opel.com.tr',
+  Peugeot: 'https://www.peugeot.com.tr',
+  Renault: 'https://www.renault.com.tr',
+  Škoda: 'https://www.skoda.com.tr',
+  Tesla: 'https://www.tesla.com/tr_tr',
+  Togg: 'https://www.togg.com.tr',
+  Toyota: 'https://www.toyota.com.tr',
+  Volkswagen: 'https://www.vw.com.tr',
+};
+
+/** Aracın resmi sayfası: modele özel adres, yoksa markanın resmi sitesi. */
+export function officialLink(car: Car): { href: string; label: string; modelSpecific: boolean } | null {
+  if (car.url) return { href: car.url, label: `${car.model} resmi sayfası`, modelSpecific: true };
+  const site = BRAND_SITES[car.brand];
+  return site ? { href: site, label: `${car.brand} resmi sitesi`, modelSpecific: false } : null;
+}
