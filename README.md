@@ -21,9 +21,30 @@ npm run build:single  # tek HTML dosyası (dist-single/app.html) — telefonda p
 
 ## Veri
 
-- Araçlar: `src/data/cars.ts` — fiyatlar ve değerler **yaklaşık örnek verilerdir**, distribütör fiyat listeleriyle güncellenmelidir.
-- Enerji birim fiyatları: aynı dosyada `ENERGY_PRICES`.
-- Resmi siteler: aynı dosyada `BRAND_SITES` (markanın resmi Türkiye sitesi). Modele özel doğrulanmış bir sayfa varsa araca `url` alanı eklenir; bağlantı o zaman doğrudan modele gider. **Adresler elle girilmiştir; yayına almadan önce kontrol edin.**
+**Araçlar `src/data/cars.csv` dosyasındadır**: 27 marka, 114 model; her model için en çok tercih edilen tek donanım seviyesi. Dosya Excel ile açılıp düzenlenebilir (virgüllü ya da Türkçe Excel'in noktalı virgüllü CSV çıktısı, ondalık virgül dahil okunur).
+
+> Fiyatlar ve teknik değerler **yaklaşık**tır ve güncel fiyat listelerinden alınmamıştır. Yayına almadan önce distribütörlerin resmi fiyat listeleriyle güncelleyin.
+
+| Sütun | Açıklama |
+| --- | --- |
+| `id` | Benzersiz kimlik; küçük harf, rakam ve tek tire (paylaşım linklerinde kullanılır) |
+| `brand`, `model`, `trim`, `year` | Marka, model, donanım, model yılı |
+| `body` | `hatchback`, `sedan`, `suv`, `station`, `mpv` |
+| `price` | Anahtar teslim liste fiyatı, TL |
+| `fuel` / `transmission` | `benzin`, `dizel`, `hibrit`, `elektrik` / `manuel`, `otomatik` |
+| `powerHp`, `torqueNm`, `accel`, `topSpeed` | hp, Nm, 0–100 km/s (sn), km/s |
+| `consumption` | L/100 km; elektrikli araçta kWh/100 km |
+| `rangeKm` | Elektrikli menzil (yalnızca elektrikli araçlarda, zorunlu) |
+| `trunkL`, `seats`, `lengthMm`, `widthMm`, `heightMm`, `wheelbaseMm` | Bagaj, koltuk, ölçüler |
+| `ncap`, `warrantyYears` | Euro NCAP yıldızı (0 = test yok), garanti yılı |
+| `color` | 3D yazının boya rengi, `#rrggbb` |
+| `url` | (İsteğe bağlı) modele özel resmi sayfa; boşsa markanın sitesine gidilir |
+
+Hatalı bir satır, `npm test` ve uygulama açılışında satır numarası ve alan adıyla bildirilir.
+
+- Enerji birim fiyatları: `src/data/cars.ts` içinde `ENERGY_PRICES`.
+- Resmi siteler: aynı dosyada `BRAND_SITES`. Yeni bir marka eklerseniz buraya da sitesini ekleyin (test bunu denetler). **Adresler elle girilmiştir; yayına almadan önce kontrol edin.**
+- 3D yazı fontu yalnızca gereken karakterleri içerir. Verideki yeni bir harf eksikse test uyarır; `node scripts/build-font.mjs <font.otf> src/three/inter-display-bold.json` ile yeniden üretin.
 
 ## Teknoloji
 

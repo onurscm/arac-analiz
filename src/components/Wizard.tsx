@@ -7,7 +7,7 @@ import { href, navigate } from '../lib/router';
 import { Icon, OfficialLink, Showroom3D } from './shared';
 
 const BUDGET_MIN = 500_000;
-const BUDGET_MAX = 5_000_000;
+const BUDGET_MAX = 7_500_000;
 const BUDGET_STEP = 50_000;
 
 const DEFAULT_ANSWERS: Answers = {
@@ -47,8 +47,10 @@ export function Wizard() {
   const [a, setA] = useState<Answers>(DEFAULT_ANSWERS);
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => setA((prev) => ({ ...prev, [k]: v }));
 
-  const results = useMemo(() => recommend(a), [a]);
-  const count = useMemo(() => matchingCount(a), [a]);
+  // Kaydırıcı en üstteyse üst sınır yok sayılır ("7,5 M ₺+")
+  const effective = useMemo<Answers>(() => (a.budget[1] >= BUDGET_MAX ? { ...a, budget: [a.budget[0], Number.POSITIVE_INFINITY] } : a), [a]);
+  const results = useMemo(() => recommend(effective), [effective]);
+  const count = useMemo(() => matchingCount(effective), [effective]);
   const lead = results[0]?.car;
   const done = step >= STEPS.length;
 
@@ -243,7 +245,8 @@ function BudgetPicker({ value, onChange }: { value: [number, number]; onChange: 
     { label: '1,5 M ₺ altı', v: [BUDGET_MIN, 1_500_000] },
     { label: '1,5–2,5 M ₺', v: [1_500_000, 2_500_000] },
     { label: '2,5–3,5 M ₺', v: [2_500_000, 3_500_000] },
-    { label: '3,5 M ₺ üstü', v: [3_500_000, BUDGET_MAX] },
+    { label: '3,5–5 M ₺', v: [3_500_000, 5_000_000] },
+    { label: '5 M ₺ üstü', v: [5_000_000, BUDGET_MAX] },
   ];
   return (
     <div className="budget">
@@ -346,7 +349,7 @@ function Results({ answers, results, onEdit, onRestart }: { answers: Answers; re
             {top[0].car.brand} {top[0].car.model} öne çıkıyor.
           </h1>
           <p className="lede">
-            {formatTL(answers.budget[0])} – {formatTL(answers.budget[1])} bütçeyle {results.length} uygun araç içinden en iyi {top.length} eşleşme.
+            {answers.budget[1] >= BUDGET_MAX ? `${formatTL(answers.budget[0])} üzeri` : `${formatTL(answers.budget[0])} – ${formatTL(answers.budget[1])}`} bütçeyle {results.length} uygun araç içinden en iyi {top.length} eşleşme.
           </p>
         </div>
         <div className="results-actions">

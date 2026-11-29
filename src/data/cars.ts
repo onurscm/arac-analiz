@@ -1,3 +1,6 @@
+import rawCsv from './cars.csv?raw';
+import { parseCsv } from '../lib/csv';
+
 export type BodyType = 'hatchback' | 'sedan' | 'suv' | 'station' | 'mpv';
 export type Fuel = 'benzin' | 'dizel' | 'hibrit' | 'elektrik';
 export type Transmission = 'manuel' | 'otomatik';
@@ -63,41 +66,61 @@ export const FUEL_LABEL: Record<Fuel, string> = {
   elektrik: 'Elektrik',
 };
 
+const BODIES: BodyType[] = ['hatchback', 'sedan', 'suv', 'station', 'mpv'];
+const FUELS: Fuel[] = ['benzin', 'dizel', 'hibrit', 'elektrik'];
+const TRANSMISSIONS: Transmission[] = ['manuel', 'otomatik'];
+const NUMERIC = [
+  'year', 'price', 'powerHp', 'torqueNm', 'accel', 'topSpeed', 'consumption', 'trunkL', 'seats',
+  'lengthMm', 'widthMm', 'heightMm', 'wheelbaseMm', 'ncap', 'warrantyYears',
+] as const;
+
 /**
- * Örnek veri seti. Fiyatlar ve teknik değerler yaklaşık olup
- * yalnızca uygulamanın çalışmasını göstermek içindir.
- * Gerçek kullanımda distribütör fiyat listeleriyle güncellenmelidir.
+ * CSV'deki bir satırı doğrulayıp Car'a çevirir. Hatalı satırda hangi alanın
+ * neden geçersiz olduğunu söyleyen bir hata fırlatır (Excel'de düzeltmesi kolay olsun).
  */
-export const CARS: Car[] = [
-  { id: 'clio', brand: 'Renault', model: 'Clio', trim: '1.0 TCe Touch X-Tronic', year: 2026, body: 'hatchback', price: 1_420_000, fuel: 'benzin', transmission: 'otomatik', powerHp: 90, torqueNm: 142, accel: 12.2, topSpeed: 180, consumption: 5.6, trunkL: 391, seats: 5, lengthMm: 4053, widthMm: 1798, heightMm: 1440, wheelbaseMm: 2583, ncap: 4, warrantyYears: 3, color: '#c8102e' },
-  { id: 'egea', brand: 'Fiat', model: 'Egea Sedan', trim: '1.4 Fire Easy', year: 2026, body: 'sedan', price: 1_090_000, fuel: 'benzin', transmission: 'manuel', powerHp: 95, torqueNm: 127, accel: 12.1, topSpeed: 185, consumption: 6.6, trunkL: 520, seats: 5, lengthMm: 4532, widthMm: 1792, heightMm: 1497, wheelbaseMm: 2638, ncap: 3, warrantyYears: 3, color: '#e8e8ea' },
-  { id: 'egea-cross', brand: 'Fiat', model: 'Egea Cross', trim: '1.6 MultiJet Lounge DCT', year: 2026, body: 'suv', price: 1_540_000, fuel: 'dizel', transmission: 'otomatik', powerHp: 130, torqueNm: 320, accel: 9.9, topSpeed: 200, consumption: 4.7, trunkL: 440, seats: 5, lengthMm: 4385, widthMm: 1792, heightMm: 1550, wheelbaseMm: 2638, ncap: 3, warrantyYears: 3, color: '#3d4a3e' },
-  { id: 'corolla', brand: 'Toyota', model: 'Corolla Sedan', trim: '1.8 Hybrid Dream e-CVT', year: 2026, body: 'sedan', price: 1_960_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 140, torqueNm: 142, accel: 9.1, topSpeed: 180, consumption: 4.5, trunkL: 471, seats: 5, lengthMm: 4630, widthMm: 1780, heightMm: 1435, wheelbaseMm: 2700, ncap: 5, warrantyYears: 5, color: '#9aa3ad' },
-  { id: 'civic', brand: 'Honda', model: 'Civic Sedan', trim: '1.5 VTEC Turbo Elegance CVT', year: 2026, body: 'sedan', price: 2_250_000, fuel: 'benzin', transmission: 'otomatik', powerHp: 182, torqueNm: 240, accel: 8.4, topSpeed: 200, consumption: 6.3, trunkL: 519, seats: 5, lengthMm: 4674, widthMm: 1802, heightMm: 1415, wheelbaseMm: 2735, ncap: 5, warrantyYears: 3, color: '#14213d' },
-  { id: 'golf', brand: 'Volkswagen', model: 'Golf', trim: '1.5 eTSI Style DSG', year: 2026, body: 'hatchback', price: 2_380_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 150, torqueNm: 250, accel: 8.5, topSpeed: 224, consumption: 5.4, trunkL: 381, seats: 5, lengthMm: 4282, widthMm: 1789, heightMm: 1491, wheelbaseMm: 2636, ncap: 5, warrantyYears: 2, color: '#2a2b2f' },
-  { id: 'i20', brand: 'Hyundai', model: 'i20', trim: '1.0 T-GDI Style DCT', year: 2026, body: 'hatchback', price: 1_380_000, fuel: 'benzin', transmission: 'otomatik', powerHp: 100, torqueNm: 172, accel: 11.1, topSpeed: 188, consumption: 5.5, trunkL: 352, seats: 5, lengthMm: 4065, widthMm: 1775, heightMm: 1450, wheelbaseMm: 2580, ncap: 3, warrantyYears: 5, color: '#2f7bff' },
-  { id: 't10x', brand: 'Togg', model: 'T10X', trim: 'V2 RWD Uzun Menzil', year: 2026, body: 'suv', price: 2_150_000, fuel: 'elektrik', transmission: 'otomatik', powerHp: 218, torqueNm: 350, accel: 7.4, topSpeed: 185, consumption: 16.9, rangeKm: 523, trunkL: 441, seats: 5, lengthMm: 4599, widthMm: 1886, heightMm: 1676, wheelbaseMm: 2890, ncap: 5, warrantyYears: 7, color: '#b5651d' },
-  { id: 't10f', brand: 'Togg', model: 'T10F', trim: 'V2 RWD Uzun Menzil', year: 2026, body: 'sedan', price: 2_250_000, fuel: 'elektrik', transmission: 'otomatik', powerHp: 218, torqueNm: 350, accel: 7.1, topSpeed: 185, consumption: 14.9, rangeKm: 623, trunkL: 435, seats: 5, lengthMm: 4800, widthMm: 1880, heightMm: 1475, wheelbaseMm: 2890, ncap: 5, warrantyYears: 7, color: '#5a6b7a' },
-  { id: 'model-y', brand: 'Tesla', model: 'Model Y', trim: 'Standart RWD', year: 2026, body: 'suv', price: 2_390_000, fuel: 'elektrik', transmission: 'otomatik', powerHp: 299, torqueNm: 420, accel: 5.9, topSpeed: 201, consumption: 14.8, rangeKm: 500, trunkL: 854, seats: 5, lengthMm: 4790, widthMm: 1982, heightMm: 1624, wheelbaseMm: 2890, ncap: 5, warrantyYears: 4, color: '#f2f2f2' },
-  { id: '2008', brand: 'Peugeot', model: '2008', trim: '1.2 Hybrid GT e-DCS6', year: 2026, body: 'suv', price: 1_890_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 145, torqueNm: 230, accel: 8.8, topSpeed: 206, consumption: 5.1, trunkL: 434, seats: 5, lengthMm: 4304, widthMm: 1770, heightMm: 1530, wheelbaseMm: 2605, ncap: 4, warrantyYears: 2, color: '#6b8f71' },
-  { id: 'duster', brand: 'Dacia', model: 'Duster', trim: '1.2 TCe Journey 4x4', year: 2026, body: 'suv', price: 1_480_000, fuel: 'benzin', transmission: 'manuel', powerHp: 130, torqueNm: 230, accel: 10.9, topSpeed: 180, consumption: 6.0, trunkL: 456, seats: 5, lengthMm: 4343, widthMm: 1813, heightMm: 1656, wheelbaseMm: 2657, ncap: 3, warrantyYears: 3, color: '#7a5c3e' },
-  { id: 'jogger', brand: 'Dacia', model: 'Jogger', trim: '1.0 TCe Extreme 7 Koltuk', year: 2026, body: 'mpv', price: 1_390_000, fuel: 'benzin', transmission: 'manuel', powerHp: 110, torqueNm: 200, accel: 11.2, topSpeed: 183, consumption: 5.9, trunkL: 160, seats: 7, lengthMm: 4547, widthMm: 1784, heightMm: 1674, wheelbaseMm: 2897, ncap: 1, warrantyYears: 3, color: '#4b6a88' },
-  { id: 'octavia', brand: 'Škoda', model: 'Octavia Combi', trim: '1.5 TSI e-TEC Prestige DSG', year: 2026, body: 'station', price: 2_190_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 150, torqueNm: 250, accel: 8.6, topSpeed: 226, consumption: 5.3, trunkL: 640, seats: 5, lengthMm: 4698, widthMm: 1829, heightMm: 1468, wheelbaseMm: 2686, ncap: 5, warrantyYears: 2, color: '#3e5c48' },
-  { id: 'tucson', brand: 'Hyundai', model: 'Tucson', trim: '1.6 T-GDI Hybrid Elite', year: 2026, body: 'suv', price: 2_590_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 230, torqueNm: 350, accel: 8.0, topSpeed: 193, consumption: 5.6, trunkL: 616, seats: 5, lengthMm: 4510, widthMm: 1865, heightMm: 1650, wheelbaseMm: 2755, ncap: 5, warrantyYears: 5, color: '#1f2a36' },
-  { id: 'sportage', brand: 'Kia', model: 'Sportage', trim: '1.6 T-GDI HEV Prestige', year: 2026, body: 'suv', price: 2_540_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 230, torqueNm: 350, accel: 8.0, topSpeed: 193, consumption: 5.7, trunkL: 587, seats: 5, lengthMm: 4515, widthMm: 1865, heightMm: 1645, wheelbaseMm: 2680, ncap: 5, warrantyYears: 7, color: '#8a8f94' },
-  { id: 'chr', brand: 'Toyota', model: 'C-HR', trim: '1.8 Hybrid Passion X', year: 2026, body: 'suv', price: 2_120_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 140, torqueNm: 142, accel: 9.9, topSpeed: 170, consumption: 4.8, trunkL: 388, seats: 5, lengthMm: 4362, widthMm: 1832, heightMm: 1558, wheelbaseMm: 2640, ncap: 5, warrantyYears: 5, color: '#d0b48a' },
-  { id: 'qashqai', brand: 'Nissan', model: 'Qashqai', trim: '1.5 e-Power Platinum', year: 2026, body: 'suv', price: 2_460_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 190, torqueNm: 330, accel: 7.9, topSpeed: 170, consumption: 5.3, trunkL: 504, seats: 5, lengthMm: 4425, widthMm: 1838, heightMm: 1625, wheelbaseMm: 2666, ncap: 5, warrantyYears: 3, color: '#7d1d2c' },
-  { id: 'atto3', brand: 'BYD', model: 'Atto 3', trim: 'Design 60 kWh', year: 2026, body: 'suv', price: 1_950_000, fuel: 'elektrik', transmission: 'otomatik', powerHp: 204, torqueNm: 310, accel: 7.3, topSpeed: 160, consumption: 15.6, rangeKm: 420, trunkL: 440, seats: 5, lengthMm: 4455, widthMm: 1875, heightMm: 1615, wheelbaseMm: 2720, ncap: 5, warrantyYears: 6, color: '#4fa3a5' },
-  { id: 'mg4', brand: 'MG', model: 'MG4', trim: 'Comfort 64 kWh', year: 2026, body: 'hatchback', price: 1_690_000, fuel: 'elektrik', transmission: 'otomatik', powerHp: 204, torqueNm: 250, accel: 7.9, topSpeed: 160, consumption: 16.0, rangeKm: 435, trunkL: 363, seats: 5, lengthMm: 4287, widthMm: 1836, heightMm: 1504, wheelbaseMm: 2705, ncap: 5, warrantyYears: 7, color: '#e8a33d' },
-  { id: 'tiggo7', brand: 'Chery', model: 'Tiggo 7 Pro', trim: '1.6 TGDI Prestige', year: 2026, body: 'suv', price: 1_640_000, fuel: 'benzin', transmission: 'otomatik', powerHp: 183, torqueNm: 275, accel: 9.2, topSpeed: 195, consumption: 7.4, trunkL: 475, seats: 5, lengthMm: 4500, widthMm: 1842, heightMm: 1746, wheelbaseMm: 2670, ncap: 5, warrantyYears: 5, color: '#cfd4d9' },
-  { id: 'puma', brand: 'Ford', model: 'Puma', trim: '1.0 EcoBoost mHEV ST-Line DCT', year: 2026, body: 'suv', price: 1_830_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 155, torqueNm: 190, accel: 9.0, topSpeed: 205, consumption: 5.6, trunkL: 456, seats: 5, lengthMm: 4207, widthMm: 1805, heightMm: 1537, wheelbaseMm: 2588, ncap: 5, warrantyYears: 2, color: '#0f4c81' },
-  { id: 'corsa', brand: 'Opel', model: 'Corsa', trim: '1.2 Turbo GS AT8', year: 2026, body: 'hatchback', price: 1_350_000, fuel: 'benzin', transmission: 'otomatik', powerHp: 100, torqueNm: 205, accel: 9.9, topSpeed: 194, consumption: 5.4, trunkL: 309, seats: 5, lengthMm: 4061, widthMm: 1765, heightMm: 1435, wheelbaseMm: 2538, ncap: 4, warrantyYears: 2, color: '#f0c419' },
-  { id: 'passat', brand: 'Volkswagen', model: 'Passat Variant', trim: '1.5 eTSI Business DSG', year: 2026, body: 'station', price: 3_150_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 150, torqueNm: 250, accel: 9.2, topSpeed: 220, consumption: 5.6, trunkL: 690, seats: 5, lengthMm: 4917, widthMm: 1849, heightMm: 1506, wheelbaseMm: 2841, ncap: 5, warrantyYears: 2, color: '#28323c' },
-  { id: 'bmw3', brand: 'BMW', model: '320i Sedan', trim: 'M Sport', year: 2026, body: 'sedan', price: 4_350_000, fuel: 'benzin', transmission: 'otomatik', powerHp: 184, torqueNm: 300, accel: 7.4, topSpeed: 235, consumption: 6.3, trunkL: 480, seats: 5, lengthMm: 4713, widthMm: 1827, heightMm: 1440, wheelbaseMm: 2851, ncap: 5, warrantyYears: 2, color: '#1b3a6b' },
-  { id: 'c200', brand: 'Mercedes-Benz', model: 'C 200 Sedan', trim: 'AMG', year: 2026, body: 'sedan', price: 4_690_000, fuel: 'hibrit', transmission: 'otomatik', powerHp: 204, torqueNm: 300, accel: 7.3, topSpeed: 246, consumption: 6.4, trunkL: 455, seats: 5, lengthMm: 4751, widthMm: 1820, heightMm: 1438, wheelbaseMm: 2865, ncap: 5, warrantyYears: 2, color: '#0b0b0d' },
-  { id: 'megane', brand: 'Renault', model: 'Megane Sedan', trim: '1.3 TCe Touch EDC', year: 2026, body: 'sedan', price: 1_640_000, fuel: 'benzin', transmission: 'otomatik', powerHp: 140, torqueNm: 240, accel: 9.8, topSpeed: 205, consumption: 6.1, trunkL: 503, seats: 5, lengthMm: 4632, widthMm: 1814, heightMm: 1443, wheelbaseMm: 2711, ncap: 4, warrantyYears: 3, color: '#5b6770' },
-  { id: 'rifter', brand: 'Peugeot', model: 'Rifter', trim: '1.5 BlueHDi GT EAT8 7 Koltuk', year: 2026, body: 'mpv', price: 1_920_000, fuel: 'dizel', transmission: 'otomatik', powerHp: 130, torqueNm: 300, accel: 11.2, topSpeed: 183, consumption: 5.4, trunkL: 322, seats: 7, lengthMm: 4753, widthMm: 1848, heightMm: 1880, wheelbaseMm: 2975, ncap: 4, warrantyYears: 2, color: '#9ea7ae' },
-];
+export function rowToCar(row: Record<string, string>, line: number): Car {
+  const fail = (field: string, why: string): never => {
+    throw new Error(`cars.csv satır ${line} (${row.id || '?'}): "${field}" ${why} — değer: "${row[field] ?? ''}"`);
+  };
+  const num = (k: string) => {
+    const v = Number(row[k]?.replace(',', '.'));
+    if (row[k] === '' || !Number.isFinite(v)) fail(k, 'sayı olmalı');
+    return v;
+  };
+  for (const k of ['id', 'brand', 'model', 'trim', 'color']) if (!row[k]) fail(k, 'boş olamaz');
+  if (!/^[a-z0-9-]+$/.test(row.id)) fail('id', 'yalnızca küçük harf, rakam ve tek tire içermeli');
+  if (row.id.includes('--')) fail('id', 'çift tire içeremez');
+  if (!BODIES.includes(row.body as BodyType)) fail('body', `şunlardan biri olmalı: ${BODIES.join(', ')}`);
+  if (!FUELS.includes(row.fuel as Fuel)) fail('fuel', `şunlardan biri olmalı: ${FUELS.join(', ')}`);
+  if (!TRANSMISSIONS.includes(row.transmission as Transmission)) fail('transmission', 'manuel veya otomatik olmalı');
+  if (!/^#[0-9a-f]{6}$/i.test(row.color)) fail('color', '#rrggbb biçiminde olmalı');
+  if (row.url && !row.url.startsWith('https://')) fail('url', 'https:// ile başlamalı');
+
+  const car = Object.fromEntries(NUMERIC.map((k) => [k, num(k)])) as Pick<Car, (typeof NUMERIC)[number]>;
+  const rangeKm = row.rangeKm ? num('rangeKm') : undefined;
+  if (row.fuel === 'elektrik' && !rangeKm) fail('rangeKm', 'elektrikli araçta zorunlu');
+
+  return {
+    ...car,
+    id: row.id,
+    brand: row.brand,
+    model: row.model,
+    trim: row.trim,
+    body: row.body as BodyType,
+    fuel: row.fuel as Fuel,
+    transmission: row.transmission as Transmission,
+    rangeKm,
+    color: row.color,
+    url: row.url || undefined,
+  };
+}
+
+/**
+ * Araç veri seti: src/data/cars.csv (Excel ile düzenlenebilir).
+ * Fiyatlar ve teknik değerler yaklaşıktır; distribütör fiyat listeleriyle güncellenmelidir.
+ * Her model için en çok tercih edilen tek donanım seviyesi yer alır.
+ */
+export const CARS: Car[] = parseCsv(rawCsv).map((row, i) => rowToCar(row, i + 2));
 
 export const carById = (id: string) => CARS.find((c) => c.id === id);
 
@@ -127,6 +150,13 @@ export const BRAND_SITES: Record<string, string> = {
   Togg: 'https://www.togg.com.tr',
   Toyota: 'https://www.toyota.com.tr',
   Volkswagen: 'https://www.vw.com.tr',
+  Audi: 'https://www.audi.com.tr',
+  Citroën: 'https://www.citroen.com.tr',
+  Cupra: 'https://www.cupraofficial.com.tr',
+  Jeep: 'https://www.jeep.com.tr',
+  Seat: 'https://www.seat.com.tr',
+  Suzuki: 'https://www.suzuki.com.tr',
+  Volvo: 'https://www.volvocars.com/tr',
 };
 
 /** Aracın resmi sayfası: modele özel adres, yoksa markanın resmi sitesi. */

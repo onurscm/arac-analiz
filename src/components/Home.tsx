@@ -13,6 +13,8 @@ const PRESETS: { title: string; ids: string[] }[] = [
   { title: 'Elektrikli SUV', ids: ['t10x', 'model-y', 'atto3'] },
   { title: 'Hibrit C-SUV', ids: ['tucson', 'sportage', 'qashqai'] },
   { title: 'Şehir hatchback', ids: ['clio', 'i20', 'corsa'] },
+  { title: 'Premium sedan', ids: ['bmw3', 'c200', 'a3'] },
+  { title: '7 koltuklu aile', ids: ['p5008', 'kodiaq', 'sorento'] },
 ];
 
 export function Home() {

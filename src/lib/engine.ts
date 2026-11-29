@@ -37,6 +37,8 @@ const BUDGET_TOLERANCE = 1.1;
 
 function passesHardFilters(car: Car, a: Answers): boolean {
   if (car.price > a.budget[1] * BUDGET_TOLERANCE) return false;
+  // Alt sınır: belirgin biçimde ucuz araçlar bu bütçe aralığındaki birine önerilmez
+  if (car.price < a.budget[0] * 0.8) return false;
   if (a.people === 'kalabalik' && car.seats < 7) return false;
   if (a.fuels.length && !a.fuels.includes(car.fuel)) return false;
   if (a.bodies.length && !a.bodies.includes(car.body)) return false;
@@ -128,6 +130,8 @@ export function recommend(a: Answers): Recommendation[] {
     if (car.price > a.budget[1]) {
       score *= 0.85;
       reasons.push(`Bütçenizi ${fmtTL.format(car.price - a.budget[1])} aşıyor`);
+    } else if (!Number.isFinite(a.budget[1])) {
+      // Üst sınır yok: bütçe gerekçesi eklenmez
     } else if (car.price >= a.budget[0]) {
       const headroom = (a.budget[1] - car.price) / a.budget[1];
       if (headroom >= 0.08) reasons.push(`Bütçenizin %${Math.round(headroom * 100)} altında`);
