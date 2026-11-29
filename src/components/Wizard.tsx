@@ -4,7 +4,6 @@ import { BODY_LABEL, FUEL_LABEL, type BodyType, type Fuel } from '../data/cars';
 import { matchingCount, PRIORITY_LABEL, recommend, type Answers, type People, type Priority, type Usage } from '../lib/engine';
 import { formatCompactTL, formatTL } from '../lib/format';
 import { href, navigate } from '../lib/router';
-import { CarMedia, CarThumb } from './CarMedia';
 import { Icon, Showroom3D } from './shared';
 
 const BUDGET_MIN = 500_000;
@@ -370,7 +369,7 @@ function Results({ answers, results, onEdit, onRestart }: { answers: Answers; re
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: 'spring', bounce: 0, duration: 0.5, delay: [0, 0.06, 0.11][i] }}
           >
-            <CarMedia car={r.car} autoRotate={i === 0} />
+            <Showroom3D shape={r.car} className="stage--card" autoRotate={i === 0} />
             <div className="rec-body">
               <div className="rec-top">
                 <div className="rec-name">
@@ -413,7 +412,7 @@ function Results({ answers, results, onEdit, onRestart }: { answers: Answers; re
                   onClick={() => navigate({ name: 'compare', ids: [top[0].car.id, r.car.id] })}
                   aria-label={`${r.car.brand} ${r.car.model} aracını ${top[0].car.model} ile karşılaştır`}
                 >
-                  <CarThumb car={r.car} />
+                  <span className="swatch" style={{ background: r.car.color }} aria-hidden="true" />
                   <span className="rest-name">
                     {r.car.brand} {r.car.model}
                     <small>{BODY_LABEL[r.car.body]} · {FUEL_LABEL[r.car.fuel]}</small>

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { CARS, carById } from '../data/cars';
-import { resizeThumb } from './images';
 import { bestIndexes, costPer100km, matchingCount, recommend, type Answers } from './engine';
 
 const base: Answers = {
@@ -74,13 +73,5 @@ describe('bestIndexes', () => {
     expect(bestIndexes([3, 1, 2], 'low')).toEqual([1]);
     expect(bestIndexes([3, 1, 3], 'high')).toEqual([0, 2]);
     expect(bestIndexes([2, 2], 'high')).toEqual([]); // all equal → no winner
-  });
-});
-
-describe('resizeThumb', () => {
-  it('rewrites the Wikimedia thumbnail width', () => {
-    expect(resizeThumb('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Car.jpg/320px-Car.jpg', 800)).toBe(
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Car.jpg/800px-Car.jpg',
-    );
   });
 });

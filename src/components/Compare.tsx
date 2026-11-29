@@ -6,7 +6,6 @@ import { bestIndexes } from '../lib/engine';
 import { formatTL } from '../lib/format';
 import { href, navigate } from '../lib/router';
 import { SPEC_GROUPS, SPEC_ROWS } from '../lib/specs';
-import { CarThumb } from './CarMedia';
 import { Icon, Lineup3D } from './shared';
 
 const MAX = 3;
@@ -62,7 +61,7 @@ export function Compare({ ids }: { ids: string[] }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
             >
-              <CarThumb car={c} size={48} />
+              <span className="swatch swatch--lg" style={{ background: c.color }} aria-hidden="true" />
               <div className="slot-text">
                 <span className="slot-brand">{c.brand}</span>
                 <strong>{c.model}</strong>
@@ -216,6 +215,11 @@ function Picker({ selected, onPick, onClose }: { selected: string[]; onPick: (id
     return (body === 'all' || c.body === body) && text.includes(q.trim().toLocaleLowerCase('tr-TR'));
   });
 
+  // Marka → model gruplaması (Türkçe alfabetik)
+  const byBrand = new Map<string, Car[]>();
+  for (const c of list) byBrand.set(c.brand, [...(byBrand.get(c.brand) ?? []), c]);
+  const groups = [...byBrand].sort(([a], [b]) => a.localeCompare(b, 'tr'));
+
   // Mobilde: aşağı doğru sürükle-kapat; giriş ve çıkış aynı yoldan (alttan)
   const hidden = reduced ? { opacity: 0 } : isMobile ? { y: '100%' } : { opacity: 0, scale: 0.96, y: 8 };
 
@@ -274,26 +278,36 @@ function Picker({ selected, onPick, onClose }: { selected: string[]; onPick: (id
             </button>
           ))}
         </div>
-        <ul className="pick-list" onPointerDown={(e) => e.stopPropagation()}>
-          {list.map((c) => {
-            const isSel = selected.includes(c.id);
-            return (
-              <li key={c.id}>
-                <button type="button" className="pick-row" disabled={isSel} onClick={() => onPick(c.id)}>
-                  <CarThumb car={c} />
-                  <span className="pick-name">
-                    {c.brand} {c.model}
-                    <small>
-                      {c.trim} · {FUEL_LABEL[c.fuel]}
-                    </small>
-                  </span>
-                  <span className="pick-price tabular">{isSel ? 'Eklendi' : formatTL(c.price)}</span>
-                </button>
-              </li>
-            );
-          })}
-          {!list.length && <li className="pick-empty">“{q}” için sonuç yok. Farklı bir marka deneyin.</li>}
-        </ul>
+        <div className="pick-list" onPointerDown={(e) => e.stopPropagation()}>
+          {groups.map(([brand, models]) => (
+            <section key={brand} className="pick-group" aria-label={brand}>
+              <h3 className="pick-brand">
+                {brand}
+                <span>{models.length} model</span>
+              </h3>
+              <ul>
+                {models.map((c) => {
+                  const isSel = selected.includes(c.id);
+                  return (
+                    <li key={c.id}>
+                      <button type="button" className="pick-row" disabled={isSel} onClick={() => onPick(c.id)} aria-label={`${c.brand} ${c.model} ekle`}>
+                        <span className="swatch" style={{ background: c.color }} aria-hidden="true" />
+                        <span className="pick-name">
+                          {c.model}
+                          <small>
+                            {c.trim} · {FUEL_LABEL[c.fuel]}
+                          </small>
+                        </span>
+                        <span className="pick-price tabular">{isSel ? 'Eklendi' : formatTL(c.price)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+          {!groups.length && <p className="pick-empty">“{q}” için sonuç yok. Farklı bir marka deneyin.</p>}
+        </div>
       </motion.div>
     </div>,
     document.body,

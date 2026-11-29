@@ -5,39 +5,55 @@ export type Route =
   | { name: 'wizard' }
   | { name: 'compare'; ids: string[] };
 
-function parse(hash: string): Route {
-  const [path, query = ''] = hash.replace(/^#/, '').split('?');
-  const params = new URLSearchParams(query);
-  if (path === '/oner') return { name: 'wizard' };
-  if (path === '/karsilastir') {
-    const ids = (params.get('ids') ?? '').split(',').filter(Boolean).slice(0, 3);
+/**
+ * Hash biçimi yalnızca harf, rakam ve tire kullanır (gömülü görüntüleyicilerde
+ * de korunur): `#oner`, `#karsilastir`, `#karsilastir--corolla--model-y`.
+ * Araç kimlikleri tek tire içerebildiği için ayraç çift tiredir.
+ */
+const SEP = '--';
+
+/** Tanınmayan hash'ler (ör. `#main` atlama bağlantısı) için null döner. */
+export function parse(hash: string): Route | null {
+  const h = hash.replace(/^#\/?/, '');
+  if (h === '') return { name: 'home' };
+  if (h === 'oner') return { name: 'wizard' };
+  if (h === 'karsilastir' || h.startsWith('karsilastir' + SEP)) {
+    const ids = h.split(SEP).slice(1).filter(Boolean).slice(0, 3);
     return { name: 'compare', ids };
   }
-  return { name: 'home' };
+  return null;
 }
 
 export function href(route: Route): string {
-  if (route.name === 'wizard') return '#/oner';
-  if (route.name === 'compare') return route.ids.length ? `#/karsilastir?ids=${route.ids.join(',')}` : '#/karsilastir';
-  return '#/';
+  if (route.name === 'wizard') return '#oner';
+  if (route.name === 'compare') return ['#karsilastir', ...route.ids].join(SEP);
+  return '#';
 }
 
 export function navigate(route: Route, { replace = false } = {}) {
   const next = href(route);
-  if (replace) history.replaceState(null, '', next);
-  else history.pushState(null, '', next);
-  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  try {
+    if (replace) location.replace(next);
+    else location.hash = next;
+  } catch {
+    /* kısıtlı çerçevede hash yazılamazsa durum yine de güncellenir */
+  }
+  window.dispatchEvent(new CustomEvent('routechange', { detail: route }));
 }
 
 export function useRoute(): Route {
-  const [route, setRoute] = useState(() => parse(location.hash));
+  const [route, setRoute] = useState<Route>(() => parse(location.hash) ?? { name: 'home' });
   useEffect(() => {
-    const on = () => setRoute(parse(location.hash));
-    window.addEventListener('hashchange', on);
-    window.addEventListener('popstate', on);
+    const onHash = () => {
+      const next = parse(location.hash);
+      if (next) setRoute(next);
+    };
+    const onRoute = (e: Event) => setRoute((e as CustomEvent<Route>).detail);
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('routechange', onRoute);
     return () => {
-      window.removeEventListener('hashchange', on);
-      window.removeEventListener('popstate', on);
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('routechange', onRoute);
     };
   }, []);
   return route;
